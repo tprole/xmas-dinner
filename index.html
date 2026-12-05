@@ -65,15 +65,13 @@ summary{cursor:pointer;font-weight:800;color:var(--green)}
 <script>
 const sn=document.getElementById('snow');for(let i=0;i<35;i++){const f=document.createElement('i');f.textContent=['❄','❅','❆'][i%3];f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*16)+'px';f.style.opacity=.4+Math.random()*.5;f.style.animationDuration=(8+Math.random()*12)+'s';f.style.animationDelay=(-Math.random()*20)+'s';sn.appendChild(f)}
 const NAMES=["Alice","Bryony","Joe","Gavin","Gethin","Harriet","Hetty","Tom-Avery","Sidhu","Tara","Leo","Lila"],HOST="Tara";
-/* dish categories: who pays */
-const CATS={m:'🥩 Meat/fish',g:'🧀 Vegetarian',v:'🌱 Vegan',a:'🍷 Alcohol'};
-const CHELP={m:'meat-eaters pay',g:'meat-eaters + vegetarians pay',v:'everyone pays',a:'drinkers pay'};
-/* people diets */
+const CATS={m:'🥩 Meat/fish',g:'🧀 Vegetarian',v:'🌱 Vegan',n:'🥤 Non-alcoholic drink',a:'🍷 Alcohol'};
+const CHELP={m:'meat-eaters pay',g:'meat-eaters + vegetarians pay',v:'everyone pays',n:'everyone pays',a:'drinkers pay'};
 const DIETS={meat:'🥩 I eat meat',veg:'🧀 Vegetarian',vegan:'🌱 Vegan'};
 const DEMO={meat:'🥩',veg:'🧀',vegan:'🌱'};
 const DB="https://christmas-dinner-6e606-default-rtdb.europe-west1.firebasedatabase.app";
 const MCATS=[['Snacks','🥨'],['Mains','🍖'],['Sides','🥔'],['Drinks','🥂'],['Dessert','🍰']];
-const DEFK={Snacks:'g',Mains:'m',Sides:'g',Drinks:'a',Dessert:'g'};
+const DEFK={Snacks:'g',Mains:'m',Sides:'g',Drinks:'n',Dessert:'g'};
 const GONE=['s1','s2','s3','s4','m1','m2','m3','d1','d2','d3','d4','d5','d6','d7','k1','k2','k3','k4','t1','t2'];
 let menu={};
 const dflt=()=>({diet:'meat',drink:true,items:[{d:'',a:'',t:'g'}]});
@@ -120,7 +118,7 @@ const kopts=(sel)=>Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${sel
 function renderMenu(){
  const all=Object.values(menu),dis=me?'':'disabled';
  document.getElementById('menu').innerHTML=(me?'':`<div class="card warn">👆 <b>Pick your name at the top</b> to say you're bringing something.</div>`)+
- `<div class="card"><b>${all.length}</b> thing${all.length==1?'':'s'} on the table 🎉 <span class="small">— add what you're bringing in any section and label it: 🥩 meat/fish, 🧀 vegetarian (dairy/egg ok), 🌱 vegan or 🍷 alcohol. If someone's already listed it, tap <b>+ me too</b>. You can only remove an item if you're the only person on it. Names show 🥩 meat-eater, 🧀 vegetarian, 🌱 vegan, 🍷 drinks alcohol.</span></div>`+MCATS.map(([c,e])=>{
+ `<div class="card"><b>${all.length}</b> thing${all.length==1?'':'s'} on the table 🎉 <span class="small">— add what you're bringing in any section and label it: 🥩 meat/fish, 🧀 vegetarian (dairy/egg ok), 🌱 vegan, 🥤 non-alcoholic drink or 🍷 alcohol. If someone's already listed it, tap <b>+ me too</b>. You can only remove an item if you're the only person on it. Names show 🥩 meat-eater, 🧀 vegetarian, 🌱 vegan, 🍷 drinks alcohol.</span></div>`+MCATS.map(([c,e])=>{
   const l=all.filter(x=>x.c==c);
   return `<div class="card"><h3>${e} ${c} <span class="tot">${l.length||''}</span></h3>`+
   (l.length?l.map(it=>{const mine=it.by.includes(me);return `<div class="it ${it.by.length?'done':''}">
@@ -151,9 +149,9 @@ function renderMenuSoft(){if(!document.getElementById('menu').contains(document.
 function renderOthers(){
  document.getElementById('others').innerHTML=NAMES.map(n=>{const p=data[n];return `<p><b>${tag(n)}</b> — ${gbp(sum(n))}<br><span class="small">${p.items.filter(i=>i.a).map(i=>`${E(i.d||'item')} ${gbp(Math.round(i.a*100))} (${CATS[i.t]})`).join(', ')||'nothing yet'}</span></p>`}).join('')}
 function split(total,ppl){const r={};if(!ppl.length)return r;const b=Math.floor(total/ppl.length);let rem=total-b*ppl.length;ppl.forEach(p=>{r[p]=b+(rem-->0?1:0)});return r}
-function elig(k){return NAMES.filter(n=>k=='m'?data[n].diet=='meat':k=='g'?data[n].diet!='vegan':k=='v'?true:data[n].drink)}
+function elig(k){return NAMES.filter(n=>k=='m'?data[n].diet=='meat':k=='g'?data[n].diet!='vegan':k=='a'?data[n].drink:true)}
 function calc(){
- const tot={m:0,g:0,v:0,a:0};NAMES.forEach(n=>items(n).forEach(i=>tot[i.t]+=Math.round((parseFloat(i.a)||0)*100)));
+ const tot={m:0,g:0,v:0,n:0,a:0};NAMES.forEach(n=>items(n).forEach(i=>tot[i.t]+=Math.round((parseFloat(i.a)||0)*100)));
  const el={},sh={};Object.keys(tot).forEach(k=>{el[k]=elig(k);sh[k]=split(tot[k],el[k])});
  const warn=[];Object.keys(tot).forEach(k=>{if(tot[k]&&!el[k].length)warn.push(CATS[k]+' spend entered but nobody is set up to pay for it.')});
  const bal=NAMES.map(n=>{const share=Object.keys(tot).reduce((s,k)=>s+(sh[k][n]||0),0);return{n,spent:sum(n),share,b:sum(n)-share}});
