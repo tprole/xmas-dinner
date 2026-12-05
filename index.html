@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xmas Dinner Split</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b3262d;--green:#1f5f46;--gold:#d4a017;--cream:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#2b2b2b;background:linear-gradient(180deg,#14352a 0,#1f5f46 260px,#f3ead9 260px);min-height:100vh}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 60px;position:relative;z-index:2}
+header{text-align:center;color:#fff;padding:26px 0 22px}
+header h1{font-family:'Mountains of Christmas',cursive;font-size:3rem;margin:0;text-shadow:0 3px 0 #0004}
+header p{margin:6px 0 0;opacity:.9}
+.lights{height:22px;margin:0 -16px;background:repeating-linear-gradient(90deg,#e53935 0 18px,transparent 18px 36px,#fdd835 36px 54px,transparent 54px 72px,#43a047 72px 90px,transparent 90px 108px,#1e88e5 108px 126px,transparent 126px 144px);-webkit-mask:radial-gradient(circle 7px at 9px 11px,#000 98%,#0000) 0 0/18px 22px repeat-x;mask:radial-gradient(circle 7px at 9px 11px,#000 98%,#0000) 0 0/18px 22px repeat-x;animation:tw 2s infinite alternate}
+@keyframes tw{from{opacity:.55}to{opacity:1}}
+.card{background:var(--cream);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 4px 14px #0003;border-top:5px solid var(--red)}
+.card.me{border-top-color:var(--gold);box-shadow:0 4px 18px #d4a01766}
+h3{font-family:'Mountains of Christmas',cursive;font-size:1.6rem;margin:0 0 8px;color:var(--red)}
+.row{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap;align-items:center}
+input,select{padding:8px 10px;border:2px solid #e6dcc6;border-radius:10px;font:inherit;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--green)}
+input.d{flex:2;min-width:130px}input.a{flex:1;min-width:80px}
+button{padding:8px 14px;border:0;border-radius:999px;background:var(--green);color:#fff;font:inherit;font-weight:800;cursor:pointer;transition:.15s}
+button:hover{background:var(--red);transform:translateY(-1px)}button.x{background:#c9bfa8}
+.tot{float:right;font-weight:800;color:var(--green);font-size:1.2rem}.opt{font-size:.9rem;margin-right:10px}
+table{width:100%;border-collapse:collapse}th{background:var(--green);color:#fff;padding:7px;text-align:left}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td{padding:7px;border-bottom:1px dashed #d9ceb4}tr:nth-child(even) td{background:#fbf3df55}
+.pos{color:var(--green);font-weight:800}.neg{color:var(--red);font-weight:800}.small{font-size:.85rem;color:#6b6350}
+textarea{width:100%;height:220px;font:inherit;border:2px dashed var(--gold);border-radius:12px;padding:10px;background:#fff}
+#status{position:fixed;top:8px;right:10px;font-size:.78rem;color:#fff;background:#0006;padding:3px 10px;border-radius:999px;z-index:5}
+summary{cursor:pointer;font-weight:800;color:var(--green)}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.snow i{position:absolute;top:-20px;color:#fff;animation:fall linear infinite;text-shadow:0 0 4px #0003}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+</style></head><body>
+<div class="snow" id="snow"></div><div id="status"></div>
+<div class="lights"></div>
+<div class="wrap">
+<header><h1>🎄 Christmas Dinner 🎄</h1><p>Add your receipts · we'll work out who owes what</p></header>
+<div class="card"><div class="row"><label><b>🎅 I'm:</b> <select id="who" onchange="pickMe(this.value)"></select></label>
+<button onclick="copyLink()">🔗 Copy share link</button><span id="linkmsg" class="small"></span></div>
+<div class="small">Enter your own receipts below. Everyone's entries update live.</div></div>
+<div id="mine"></div>
+<details class="card"><summary>👀 Everyone's entries</summary><div id="others"></div></details>
+<div class="card"><h3>🎁 Results</h3><div id="res"></div></div>
+<div class="card"><h3>💷 Who pays who</h3>
+<div class="row"><label>Method <select id="mode" onchange="calc()"><option value="hub">Everyone via Tara</option><option value="direct">Direct between people</option></select></label>
+<label>Settle by <input id="dl" value="Sunday"></label><label>Payment details <input id="pd" placeholder="Tara's bank details"></label></div>
+<div id="tr"></div><textarea id="msg" readonly></textarea>
+<div class="row"><button onclick="copyMsg()">📋 Copy message</button></div></div>
+</div>
+<script>
+const sn=document.getElementById('snow');for(let i=0;i<35;i++){const f=document.createElement('i');f.textContent=['❄','❅','❆'][i%3];f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*16)+'px';f.style.opacity=.4+Math.random()*.5;f.style.animationDuration=(8+Math.random()*12)+'s';f.style.animationDelay=(-Math.random()*20)+'s';sn.appendChild(f)}
+const NAMES=["Alice","Bryony","Joe","Gavin","Gethin","Harriet","Hetty","Tom-Avery","Sidhu","Tara","Leo","Lila"],HOST="Tara";
+const CATS={m:'🥩 Meat',v:'🥕 Non-meat',a:'🍷 Alcohol'};
+const DB="https://christmas-dinner-6e606-default-rtdb.europe-west1.firebasedatabase.app";
+const dflt=()=>({meat:true,drink:true,items:[{d:'',a:'',t:'v'}]});
+let me=localStorage.getItem('xme')||'',data={},meLoaded=false,TR=[],timer;
+const gbp=c=>'£'+(Math.abs(c)/100).toFixed(2),E=s=>String(s).replace(/"/g,'&quot;');
+const items=n=>(data[n]&&data[n].items)||[];
+const sum=n=>items(n).reduce((s,i)=>s+Math.round((parseFloat(i.a)||0)*100),0);
+function norm(p){p=p||dflt();p.items=Array.isArray(p.items)?p.items:Object.values(p.items||{});if(!p.items.length)p.items=[{d:'',a:'',t:'v'}];p.meat=p.meat!==false;p.drink=p.drink!==false;return p}
+function status(s){document.getElementById('status').textContent=s}
+function init(){
+ NAMES.forEach(n=>data[n]=dflt());
+ document.getElementById('who').innerHTML='<option value="">— pick your name —</option>'+NAMES.map(n=>`<option ${n==me?'selected':''}>${n}</option>`).join('');
+ poll();setInterval(poll,3000);renderMine();renderOthers();calc()}
+function pickMe(n){me=n;localStorage.setItem('xme',n);meLoaded=false;renderMine();poll()}
+async function poll(){
+ try{const r=await fetch(DB+'/xmas.json');if(!r.ok)throw 0;const j=(await r.json())||{};
+  NAMES.forEach(n=>{if(n===me&&meLoaded)return;data[n]=norm(j[n]);if(n===me)meLoaded=true});
+  status('✓ synced '+new Date().toLocaleTimeString());
+  renderMine(true);renderOthers();calc()
+ }catch(e){status('⚠ sync failed – check database rules')}}
+function push(){if(!me)return;clearTimeout(timer);timer=setTimeout(async()=>{try{const r=await fetch(DB+'/xmas/'+encodeURIComponent(me)+'.json',{method:'PUT',body:JSON.stringify(data[me])});status(r.ok?'✓ saved':'⚠ save failed')}catch(e){status('⚠ save failed')}},500)}
+function renderMine(keep){
+ const el=document.getElementById('mine');
+ if(!me){el.innerHTML='<div class="card">Pick your name above to enter your receipts 🎅</div>';return}
+ if(keep&&el.dataset.me===me&&el.dataset.done)return;
+ if(!meLoaded&&keep)return;
+ el.dataset.me=me;el.dataset.done=meLoaded?'1':'';const p=data[me];
+ el.innerHTML=`<div class="card me"><h3>🎄 ${me}'s receipts<span class="tot" id="mytot">${gbp(sum(me))}</span></h3>
+ <div class="row"><label class="opt"><input type="checkbox" ${p.meat?'checked':''} onchange="data[me].meat=this.checked;ch()"> 🥩 I eat meat</label>
+ <label class="opt"><input type="checkbox" ${p.drink?'checked':''} onchange="data[me].drink=this.checked;ch()"> 🍷 I drink alcohol</label></div>
+ ${p.items.map((it,i)=>`<div class="row"><input class="d" placeholder="Item (e.g. turkey)" value="${E(it.d)}" oninput="data[me].items[${i}].d=this.value;ch(1)">
+ <input class="a" type="number" step="0.01" min="0" placeholder="£" value="${it.a}" oninput="data[me].items[${i}].a=this.value;ch(1)">
+ <select onchange="data[me].items[${i}].t=this.value;ch(1)">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${it.t==k?'selected':''}>${v}</option>`).join('')}</select>
+ <button class="x" onclick="data[me].items.splice(${i},1);if(!data[me].items.length)data[me].items.push({d:'',a:'',t:'v'});ch()">✕</button></div>`).join('')}
+ <button onclick="data[me].items.push({d:'',a:'',t:'v'});ch()">+ Add item</button></div>`}
+function ch(soft){push();if(!soft)renderMine();const t=document.getElementById('mytot');if(t)t.textContent=gbp(sum(me));renderOthers();calc()}
+function renderOthers(){
+ document.getElementById('others').innerHTML=NAMES.map(n=>{const p=data[n];return `<p><b>${n}</b> ${p.meat?'🥩':'🌱'}${p.drink?'🍷':''} — ${gbp(sum(n))}<br><span class="small">${p.items.filter(i=>i.a).map(i=>`${E(i.d||'item')} ${gbp(Math.round(i.a*100))} (${CATS[i.t]})`).join(', ')||'nothing yet'}</span></p>`}).join('')}
+function split(total,ppl){const r={};if(!ppl.length)return r;const b=Math.floor(total/ppl.length);let rem=total-b*ppl.length;ppl.forEach(p=>{r[p]=b+(rem-->0?1:0)});return r}
+function calc(){
+ const tot={m:0,v:0,a:0};NAMES.forEach(n=>items(n).forEach(i=>tot[i.t]+=Math.round((parseFloat(i.a)||0)*100)));
+ const meatE=NAMES.filter(n=>data[n].meat),drk=NAMES.filter(n=>data[n].drink);
+ const sm=split(tot.m,meatE),sv=split(tot.v,NAMES),sa=split(tot.a,drk);
+ const warn=[];if(tot.m&&!meatE.length)warn.push('Meat entered but nobody eats meat.');if(tot.a&&!drk.length)warn.push('Alcohol entered but nobody drinks.');
+ const bal=NAMES.map(n=>{const share=(sm[n]||0)+(sv[n]||0)+(sa[n]||0);return{n,spent:sum(n),share,b:sum(n)-share}});
+ document.getElementById('res').innerHTML=(warn.length?`<p class="neg">${warn.join('<br>')}</p>`:'')+
+ `<p>🥩 Meat <b>${gbp(tot.m)}</b> (${meatE.length} eat meat) · 🥕 Non-meat <b>${gbp(tot.v)}</b> (all 12) · 🍷 Alcohol <b>${gbp(tot.a)}</b> (${drk.length} drink) · Total <b>${gbp(tot.m+tot.v+tot.a)}</b></p>
+ <table><tr><th>Name</th><th>Spent</th><th>Share</th><th>Balance</th></tr>${bal.map(x=>`<tr><td>${x.n}</td><td>${gbp(x.spent)}</td><td>${gbp(x.share)}</td><td class="${x.b>0?'pos':x.b<0?'neg':''}">${x.b>0?'is owed ':x.b<0?'owes ':''}${gbp(x.b)}</td></tr>`).join('')}</table>`;
+ TR=[];const hub=document.getElementById('mode').value==='hub';
+ if(hub){bal.filter(x=>x.n!==HOST&&x.b<0).forEach(x=>TR.push([x.n,HOST,-x.b]));bal.filter(x=>x.n!==HOST&&x.b>0).forEach(x=>TR.push([HOST,x.n,x.b]))}
+ else{const cr=bal.filter(x=>x.b>0).map(x=>({n:x.n,b:x.b})).sort((a,b)=>b.b-a.b),db=bal.filter(x=>x.b<0).map(x=>({n:x.n,b:-x.b})).sort((a,b)=>b.b-a.b);
+  let i=0,j=0;while(i<db.length&&j<cr.length){const m=Math.min(db[i].b,cr[j].b);TR.push([db[i].n,cr[j].n,m]);db[i].b-=m;cr[j].b-=m;if(!db[i].b)i++;if(!cr[j].b)j++}}
+ TR=TR.filter(t=>t[2]>0);
+ document.getElementById('tr').innerHTML=TR.length?'<table><tr><th>From</th><th>To</th><th>Amount</th></tr>'+TR.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td><b>${gbp(t[2])}</b></td></tr>`).join('')+'</table>':'<p>Nothing to settle yet.</p>';
+ const dl=document.getElementById('dl').value,pd=document.getElementById('pd').value;
+ document.getElementById('msg').value=`Xmas dinner split 🎄\nMeat ${gbp(tot.m)} (${gbp(meatE.length?tot.m/meatE.length:0)} each, ${meatE.length} meat-eaters)\nNon-meat ${gbp(tot.v)} (${gbp(tot.v/NAMES.length)} each, everyone)\nAlcohol ${gbp(tot.a)} (${gbp(drk.length?tot.a/drk.length:0)} each, ${drk.length} drinkers)\n\nPlease settle by ${dl}${pd?' – '+pd:''}:\n`+(TR.length?TR.map(t=>`- ${t[0]} pays ${t[1]} ${gbp(t[2])}`).join('\n'):'- Nothing to settle yet')+(hub?`\n\n(${HOST} is collecting and passing money on, so you only deal with ${HOST}.)`:'')}
+document.addEventListener('input',e=>{if(e.target.id=='dl'||e.target.id=='pd')calc()});
+function copyMsg(){const t=document.getElementById('msg');t.select();navigator.clipboard.writeText(t.value)}
+function copyLink(){navigator.clipboard.writeText(location.href.split('?')[0]);document.getElementById('linkmsg').textContent='Link copied!'}
+init();
+</script></body></html>
