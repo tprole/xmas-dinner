@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Xmas Dinner Split</title>
+<title>Xmas Dinner</title>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--red:#b3262d;--green:#1f5f46;--gold:#d4a017;--cream:#fffaf0}
@@ -9,7 +9,7 @@ body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#2b2b2b;background:l
 header{text-align:center;color:#fff;padding:26px 0 22px}
 header h1{font-family:'Mountains of Christmas',cursive;font-size:3rem;margin:0;text-shadow:0 3px 0 #0004}
 header p{margin:6px 0 0;opacity:.9}
-.lights{height:22px;margin:0 -16px;background:repeating-linear-gradient(90deg,#e53935 0 18px,transparent 18px 36px,#fdd835 36px 54px,transparent 54px 72px,#43a047 72px 90px,transparent 90px 108px,#1e88e5 108px 126px,transparent 126px 144px);-webkit-mask:radial-gradient(circle 7px at 9px 11px,#000 98%,#0000) 0 0/18px 22px repeat-x;mask:radial-gradient(circle 7px at 9px 11px,#000 98%,#0000) 0 0/18px 22px repeat-x;animation:tw 2s infinite alternate}
+.lights{height:22px;background:repeating-linear-gradient(90deg,#e53935 0 18px,transparent 18px 36px,#fdd835 36px 54px,transparent 54px 72px,#43a047 72px 90px,transparent 90px 108px,#1e88e5 108px 126px,transparent 126px 144px);-webkit-mask:radial-gradient(circle 7px at 9px 11px,#000 98%,#0000) 0 0/18px 22px repeat-x;mask:radial-gradient(circle 7px at 9px 11px,#000 98%,#0000) 0 0/18px 22px repeat-x;animation:tw 2s infinite alternate}
 @keyframes tw{from{opacity:.55}to{opacity:1}}
 .card{background:var(--cream);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 4px 14px #0003;border-top:5px solid var(--red)}
 .card.me{border-top-color:var(--gold);box-shadow:0 4px 18px #d4a01766}
@@ -19,7 +19,9 @@ input,select{padding:8px 10px;border:2px solid #e6dcc6;border-radius:10px;font:i
 input:focus,select:focus{outline:none;border-color:var(--green)}
 input.d{flex:2;min-width:130px}input.a{flex:1;min-width:80px}
 button{padding:8px 14px;border:0;border-radius:999px;background:var(--green);color:#fff;font:inherit;font-weight:800;cursor:pointer;transition:.15s}
-button:hover{background:var(--red);transform:translateY(-1px)}button.x{background:#c9bfa8}
+button:hover{background:var(--red);transform:translateY(-1px)}button.x{background:#c9bfa8}button.sm{padding:3px 10px;font-size:.8rem}
+.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1;background:#ffffff33;color:#fff;font-size:1.05rem;padding:11px}
+.tabs button.on{background:var(--cream);color:var(--red)}
 .tot{float:right;font-weight:800;color:var(--green);font-size:1.2rem}.opt{font-size:.9rem;margin-right:10px}
 table{width:100%;border-collapse:collapse}th{background:var(--green);color:#fff;padding:7px;text-align:left}
 th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
@@ -31,14 +33,25 @@ summary{cursor:pointer;font-weight:800;color:var(--green)}
 .snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .snow i{position:absolute;top:-20px;color:#fff;animation:fall linear infinite;text-shadow:0 0 4px #0003}
 @keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+.it{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed #d9ceb4;flex-wrap:wrap}
+.it .ck{width:26px;height:26px;border-radius:50%;border:2.5px solid #b9ad92;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-weight:800;flex:none;padding:0}
+.it .ck:hover{background:#fff;border-color:var(--green)}
+.it.done .ck{background:var(--green);border-color:var(--green)}
+.it .t{flex:1;min-width:140px;font-weight:600}
+.chip{display:inline-block;background:#e4f1e9;color:var(--green);border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:800;margin-left:4px}
+.addrow{margin-top:10px}.addrow input{flex:1;min-width:150px}.empty{color:#8a806a;font-style:italic;margin:4px 0}
 </style></head><body>
 <div class="snow" id="snow"></div><div id="status"></div>
 <div class="lights"></div>
 <div class="wrap">
-<header><h1>🎄 Christmas Dinner 🎄</h1><p>Add your receipts · we'll work out who owes what</p></header>
+<header><h1>🎄 Christmas Dinner 🎄</h1><p>Say what you're bringing · add your receipts · we'll sort the money</p></header>
 <div class="card"><div class="row"><label><b>🎅 I'm:</b> <select id="who" onchange="pickMe(this.value)"></select></label>
-<button onclick="copyLink()">🔗 Copy share link</button><span id="linkmsg" class="small"></span></div>
-<div class="small">Enter your own receipts below. Everyone's entries update live.</div></div>
+<button onclick="copyLink()">🔗 Copy share link</button><span id="linkmsg" class="small"></span></div></div>
+<div class="tabs"><button id="b-menu" class="on" onclick="tab('menu')">🍽️ What's coming</button><button id="b-costs" onclick="tab('costs')">💷 Costs</button></div>
+
+<div id="tab-menu"><div id="menu"></div></div>
+
+<div id="tab-costs" style="display:none">
 <div id="mine"></div>
 <details class="card"><summary>👀 Everyone's entries</summary><div id="others"></div></details>
 <div class="card"><h3>🎁 Results</h3><div id="res"></div></div>
@@ -46,36 +59,69 @@ summary{cursor:pointer;font-weight:800;color:var(--green)}
 <div class="row"><label>Method <select id="mode" onchange="calc()"><option value="hub">Everyone via Tara</option><option value="direct">Direct between people</option></select></label>
 <label>Settle by <input id="dl" value="Sunday"></label><label>Payment details <input id="pd" placeholder="Tara's bank details"></label></div>
 <div id="tr"></div><textarea id="msg" readonly></textarea>
-<div class="row"><button onclick="copyMsg()">📋 Copy message</button></div></div>
+<div class="row"><button onclick="copyMsg()">📋 Copy message</button></div></div></div>
 </div>
 <script>
 const sn=document.getElementById('snow');for(let i=0;i<35;i++){const f=document.createElement('i');f.textContent=['❄','❅','❆'][i%3];f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*16)+'px';f.style.opacity=.4+Math.random()*.5;f.style.animationDuration=(8+Math.random()*12)+'s';f.style.animationDelay=(-Math.random()*20)+'s';sn.appendChild(f)}
 const NAMES=["Alice","Bryony","Joe","Gavin","Gethin","Harriet","Hetty","Tom-Avery","Sidhu","Tara","Leo","Lila"],HOST="Tara";
 const CATS={m:'🥩 Meat',v:'🥕 Non-meat',a:'🍷 Alcohol'};
 const DB="https://christmas-dinner-6e606-default-rtdb.europe-west1.firebasedatabase.app";
+const MCATS=[['Snacks','🥨'],['Mains','🍖'],['Sides','🥔'],['Drinks','🥂'],['Dessert','🍰']];
+const DEFK={Snacks:'v',Mains:'m',Sides:'v',Drinks:'a',Dessert:'v'};
+const GONE=['s1','s2','s3','s4','m1','m2','m3','d1','d2','d3','d4','d5','d6','d7','k1','k2','k3','k4','t1','t2'];
+let menu={};
 const dflt=()=>({meat:true,drink:true,items:[{d:'',a:'',t:'v'}]});
 let me=localStorage.getItem('xme')||'',data={},meLoaded=false,TR=[],timer;
-const gbp=c=>'£'+(Math.abs(c)/100).toFixed(2),E=s=>String(s).replace(/"/g,'&quot;');
+const gbp=c=>'£'+(Math.abs(c)/100).toFixed(2),E=s=>String(s).replace(/"/g,'&quot;').replace(/</g,'&lt;'),X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const items=n=>(data[n]&&data[n].items)||[];
 const sum=n=>items(n).reduce((s,i)=>s+Math.round((parseFloat(i.a)||0)*100),0);
 function norm(p){p=p||dflt();p.items=Array.isArray(p.items)?p.items:Object.values(p.items||{});if(!p.items.length)p.items=[{d:'',a:'',t:'v'}];p.meat=p.meat!==false;p.drink=p.drink!==false;return p}
 function status(s){document.getElementById('status').textContent=s}
+function tab(t){['menu','costs'].forEach(x=>{document.getElementById('tab-'+x).style.display=x==t?'':'none';document.getElementById('b-'+x).classList.toggle('on',x==t)});localStorage.setItem('xtab',t)}
 function init(){
  NAMES.forEach(n=>data[n]=dflt());
  document.getElementById('who').innerHTML='<option value="">— pick your name —</option>'+NAMES.map(n=>`<option ${n==me?'selected':''}>${n}</option>`).join('');
- poll();setInterval(poll,3000);renderMine();renderOthers();calc()}
-function pickMe(n){me=n;localStorage.setItem('xme',n);meLoaded=false;renderMine();poll()}
+ tab(localStorage.getItem('xtab')||'menu');
+ renderMenu();poll();setInterval(poll,3000);renderMine();renderOthers();calc()}
+function pickMe(n){me=n;localStorage.setItem('xme',n);meLoaded=false;renderMine();renderMenu();poll()}
 async function poll(){
- try{const r=await fetch(DB+'/xmas.json');if(!r.ok)throw 0;const j=(await r.json())||{};
+ try{const [r,r2]=await Promise.all([fetch(DB+'/xmas.json'),fetch(DB+'/xmas_menu.json')]);if(!r.ok||!r2.ok)throw 0;
+  const j=(await r.json())||{},mj=(await r2.json())||{};
   NAMES.forEach(n=>{if(n===me&&meLoaded)return;data[n]=norm(j[n]);if(n===me)meLoaded=true});
+  menu={};
+  Object.entries(mj).forEach(([id,v])=>{if(!v||!v.c||!v.t||GONE.includes(id))return;menu[id]={id,c:v.c,t:v.t,k:v.k||'v',by:Array.isArray(v.by)?v.by:Object.values(v.by||{})}});
   status('✓ synced '+new Date().toLocaleTimeString());
+  if(!document.getElementById('menu').contains(document.activeElement))renderMenu();
   renderMine(true);renderOthers();calc()
  }catch(e){status('⚠ sync failed – check database rules')}}
+function saveItem(it){fetch(DB+'/xmas_menu/'+it.id+'.json',{method:'PUT',body:JSON.stringify({c:it.c,t:it.t,k:it.k,by:it.by})}).then(r=>status(r.ok?'✓ saved':'⚠ save failed')).catch(()=>status('⚠ save failed'))}
+function needMe(){if(!me){alert('Pick your name at the top first 🎅');return false}return true}
+function toggle(id){if(!needMe())return;const it=menu[id];const i=it.by.indexOf(me);if(i>=0)it.by.splice(i,1);else it.by.push(me);saveItem(it);renderMenu()}
+function addCustom(c){if(!needMe())return;const inp=document.getElementById('nt-'+c);const t=inp.value.trim();if(!t)return;
+ const id='c'+Date.now().toString(36)+Math.floor(Math.random()*99);const it={id,c,t,k:DEFK[c]||'v',by:[me]};menu[id]=it;saveItem(it);renderMenu()}
+const canDel=it=>it.by.length===0||(it.by.length===1&&it.by[0]===me);
+function delItem(id){const it=menu[id];if(!it||!canDel(it)){alert('You can only remove an item if you are the only person on it.');renderMenu();return}
+ if(!confirm('Remove "'+it.t+'"?'))return;delete menu[id];fetch(DB+'/xmas_menu/'+id+'.json',{method:'DELETE'});renderMenu()}
+function toReceipt(id){if(!needMe())return;const it=menu[id];const p=data[me];
+ const empty=p.items.length===1&&!p.items[0].d&&!p.items[0].a;const row={d:it.t,a:'',t:it.k||'v'};if(empty)p.items[0]=row;else p.items.push(row);
+ push();renderMine();renderOthers();calc();tab('costs')}
+function renderMenu(){
+ const all=Object.values(menu);
+ document.getElementById('menu').innerHTML=`<div class="card"><b>${all.length}</b> thing${all.length==1?'':'s'} on the table 🎉 <span class="small">— add what you're bringing in any section. If someone's already listed it, tap <b>+ me too</b> to join them. You can only remove an item if you're the only person on it.</span></div>`+MCATS.map(([c,e])=>{
+  const l=all.filter(x=>x.c==c);
+  return `<div class="card"><h3>${e} ${c} <span class="tot">${l.length||''}</span></h3>`+
+  (l.length?l.map(it=>{const mine=it.by.includes(me);return `<div class="it ${it.by.length?'done':''}">
+  <button class="ck" onclick="toggle('${it.id}')" title="${mine?'Tap to un-claim':'Tap to join'}">${mine?'✓':''}</button>
+  <span class="t">${X(it.t)}</span>
+  <span>${it.by.map(b=>`<span class="chip">${b}</span>`).join('')}</span>
+  ${!mine?`<button class="sm" onclick="toggle('${it.id}')">+ me too</button>`:`<button class="sm x" onclick="toReceipt('${it.id}')" title="Add to my receipts">🧾 add receipt</button>`}
+  ${canDel(it)&&me?`<button class="sm x" onclick="delItem('${it.id}')" title="Remove item (only you are on it)">✕</button>`:''}</div>`}).join(''):'<p class="empty">Nothing yet — be the first!</p>')+
+  `<div class="row addrow"><input id="nt-${c}" placeholder="I'm bringing… (${c.toLowerCase()})" onkeydown="if(event.key=='Enter')addCustom('${c}')"><button onclick="addCustom('${c}')">+ Add</button></div></div>`}).join('')}
 function push(){if(!me)return;clearTimeout(timer);timer=setTimeout(async()=>{try{const r=await fetch(DB+'/xmas/'+encodeURIComponent(me)+'.json',{method:'PUT',body:JSON.stringify(data[me])});status(r.ok?'✓ saved':'⚠ save failed')}catch(e){status('⚠ save failed')}},500)}
 function renderMine(keep){
  const el=document.getElementById('mine');
  if(!me){el.innerHTML='<div class="card">Pick your name above to enter your receipts 🎅</div>';return}
- if(keep&&el.dataset.me===me&&el.dataset.done)return;
+ if(keep&&el.dataset.me===me&&el.dataset.done&&el.contains(document.activeElement))return;
  if(!meLoaded&&keep)return;
  el.dataset.me=me;el.dataset.done=meLoaded?'1':'';const p=data[me];
  el.innerHTML=`<div class="card me"><h3>🎄 ${me}'s receipts<span class="tot" id="mytot">${gbp(sum(me))}</span></h3>
